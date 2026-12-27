@@ -61,7 +61,7 @@ namespace DekuMod.SkillStates.Might
             damage = StaticValues.delawareDamageCoefficient;
             force = damage;
             radius = StaticValues.delawareRadius * attackSpeedStat;
-            damageType = DamageType.Generic;
+            damageType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
             distance = StaticValues.delawareDistance;
             PlayCrossfade("FullBody, Override", "DelawareWeakCharge", "Attack.playbackRate", 0.5f, 0.01f);
         }
@@ -69,7 +69,7 @@ namespace DekuMod.SkillStates.Might
         {
             damage = StaticValues.delaware2DamageCoefficient;
             radius = StaticValues.delawareRadius * attackSpeedStat;
-            damageType = DamageType.Generic;
+            damageType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
             distance = StaticValues.delawareDistance * attackSpeedStat;
             PlayCrossfade("FullBody, Override", "DelawareWeakCharge", "Attack.playbackRate", 0.5f, 0.01f);
         }
@@ -77,7 +77,7 @@ namespace DekuMod.SkillStates.Might
         {
             damage = StaticValues.delaware3DamageCoefficient;
             radius = StaticValues.delaware3Radius * attackSpeedStat;
-            damageType = DamageType.Stun1s;
+            damageType = new DamageTypeCombo(DamageType.Stun1s, DamageTypeExtended.Generic, DamageSource.Secondary);
             distance = StaticValues.delawareDistance * attackSpeedStat;
             PlayCrossfade("FullBody, Override", "DelawareSmashCharge", "Attack.playbackRate", 0.5f, 0.01f);
         }
@@ -263,7 +263,7 @@ namespace DekuMod.SkillStates.Might
             blastAttack.procCoefficient = 1f;
             blastAttack.falloffModel = BlastAttack.FalloffModel.None;
             blastAttack.damageColorIndex = DamageColorIndex.Default;
-            blastAttack.damageType = DamageType.Stun1s;
+            blastAttack.damageType = new DamageTypeCombo(DamageType.Stun1s, DamageTypeExtended.Generic, DamageSource.Secondary);
             blastAttack.attackerFiltering = AttackerFiltering.Default;
 
             blastAttack.Fire();

@@ -15,7 +15,7 @@ namespace DekuMod.SkillStates.BaseStates
 
         protected string hitboxName = "SmashRushHitbox";
 
-        protected DamageType damageType = DamageType.Generic;
+        protected DamageType damageType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
         protected float damageCoefficient = 3.5f;
         protected float procCoefficient = 1f;
         protected float pushForce = 300f;

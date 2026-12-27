@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Reflection;
-using Newtonsoft.Json;
 using RoR2;
 using RoR2.CharacterAI;
 using RoR2.UI;

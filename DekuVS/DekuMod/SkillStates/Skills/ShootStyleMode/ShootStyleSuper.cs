@@ -34,7 +34,7 @@ namespace DekuMod.SkillStates.ShootStyle
         private float blastDamage;
         private Vector3 blastPosition;
         private float blastForce;
-        private DamageType blastType = DamageType.Generic;
+        private DamageType blastType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
 
         private Transform modelTransform;
         private CharacterModel characterModel;
@@ -453,7 +453,7 @@ namespace DekuMod.SkillStates.ShootStyle
                         blastAttack.falloffModel = BlastAttack.FalloffModel.None;
                         blastAttack.baseForce = 1000f;
                         blastAttack.teamIndex = base.teamComponent.teamIndex;
-                        blastAttack.damageType = DamageType.Stun1s;
+                        blastAttack.damageType = new DamageTypeCombo(DamageType.Stun1s, DamageTypeExtended.Generic, DamageSource.Secondary);
                         blastAttack.attackerFiltering = AttackerFiltering.NeverHitSelf;
                         EffectData effectData = new EffectData
                         {
@@ -475,7 +475,7 @@ namespace DekuMod.SkillStates.ShootStyle
                                 break;
                             case 1:
                                 blastAttack.baseDamage = base.characterBody.damage * StaticValues.stlouisDamageCoefficient2 * StaticValues.stlouisLevel2Multiplier;
-                                blastAttack.damageType = DamageType.Freeze2s;
+                                blastAttack.damageType = new DamageTypeCombo(DamageType.Freeze2s, DamageTypeExtended.Generic, DamageSource.Secondary);
                                 blastAttack.Fire();
                                 EffectManager.SpawnEffect(DekuAssets.blackwhipSmashEffect, effectData2, true);
                                 EffectManager.SpawnEffect(DekuAssets.lightningNovaEffectPrefab, effectData, true);

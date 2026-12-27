@@ -299,7 +299,7 @@ namespace DekuMod.SkillStates
                             {
                                 dekucon.RARM.Play();
                             }
-                            TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(new GameObject());
+                            TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(this.modelTransform.gameObject);
                             temporaryOverlay.duration = 1f;
                             temporaryOverlay.animateShaderAlpha = true;
                             temporaryOverlay.alphaCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
@@ -445,7 +445,7 @@ namespace DekuMod.SkillStates
                 blastAttack.baseForce = force;
                 blastAttack.bonusForce = new Vector3(0f, force/10f, 0f);
                 blastAttack.teamIndex = base.teamComponent.teamIndex;
-                blastAttack.damageType = DamageType.Generic;
+                blastAttack.damageType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
                 blastAttack.attackerFiltering = AttackerFiltering.NeverHitSelf;
 
                 BlastAttack.Result result = blastAttack.Fire();

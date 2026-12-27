@@ -27,7 +27,7 @@ namespace DekuMod.SkillStates.ShootStyle
         private BulletAttack bulletAttack;
         public uint bulletCount;
 
-        public DamageType damageType = DamageType.Generic;
+        public DamageType damageType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
         public int maxRicochetCount = Modules.StaticValues.airforceMaxRicochet;
         public static bool resetBouncedObjects = true;
 

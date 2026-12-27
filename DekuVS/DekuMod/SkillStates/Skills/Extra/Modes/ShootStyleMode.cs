@@ -371,7 +371,7 @@ namespace DekuMod.SkillStates
                 blastAttack.falloffModel = BlastAttack.FalloffModel.None;
                 blastAttack.baseForce = slamForce;
                 blastAttack.teamIndex = base.teamComponent.teamIndex;
-                blastAttack.damageType = DamageType.Generic;
+                blastAttack.damageType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
                 blastAttack.attackerFiltering = AttackerFiltering.NeverHitSelf;
 
                 BlastAttack.Result result = blastAttack.Fire();

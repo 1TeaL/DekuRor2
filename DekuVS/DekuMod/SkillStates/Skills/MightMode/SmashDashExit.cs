@@ -18,12 +18,12 @@ namespace DekuMod.SkillStates.Might
 
             this.hitboxName = "SmashRushHitbox";
 
-            this.damageType = DamageType.Generic;
+            this.damageType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
             this.damageCoefficient = Modules.StaticValues.smashRushDamageCoefficient;
             this.procCoefficient = 1f;
             this.pushForce = 500f;
             this.bonusForce = Vector3.zero;
-            this.damageType = DamageType.Generic;            
+            this.damageType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);            
             this.baseDuration = 0.5f;
             this.attackStartTime = 0.35f;
             this.attackEndTime = 0.6f;

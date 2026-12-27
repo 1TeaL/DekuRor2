@@ -84,7 +84,7 @@ namespace DekuMod.SkillStates
                     blastAttack.falloffModel = BlastAttack.FalloffModel.None;
                     blastAttack.baseForce = 20000f;
                     blastAttack.teamIndex = TeamComponent.GetObjectTeam(blastAttack.attacker);
-                    blastAttack.damageType = DamageType.Generic;
+                    blastAttack.damageType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
                     blastAttack.attackerFiltering = AttackerFiltering.NeverHitSelf;
                     blastAttack.radius = StaticValues.blackwhipSwitchRadius * attackSpeedStat;
                     blastAttack.baseDamage = damageStat * StaticValues.blackwhipSwitchDamage * attackSpeedStat;

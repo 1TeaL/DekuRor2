@@ -115,7 +115,7 @@ namespace DekuMod.SkillStates
                 float missingMeter = StaticValues.super2Cost - energySystem.currentPlusUltra;
                 float barsMissing = Mathf.FloorToInt((float)missingMeter / StaticValues.barCostCheck);
 
-                Chat.AddMessage("bars missing = " + barsMissing);
+                //Chat.AddMessage("bars missing = " + barsMissing);
 
                 float healthCost = 0.1f;
                 switch (barsMissing)
@@ -159,7 +159,7 @@ namespace DekuMod.SkillStates
                 float missingMeter = StaticValues.super3Cost - energySystem.currentPlusUltra;
                 float barsMissing = Mathf.FloorToInt((float)missingMeter / StaticValues.barCostCheck);
 
-                Chat.AddMessage("bars missing = " + barsMissing);
+                //Chat.AddMessage("bars missing = " + barsMissing);
 
                 float healthCost = 0.1f;
                 switch (barsMissing)

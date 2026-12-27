@@ -42,16 +42,17 @@ namespace DekuMod.SkillStates
 			if( modelTransform != null )
 			{
                 this.animator = this.modelTransform.GetComponent<Animator>();
-                TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(new GameObject());
+                TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(this.modelTransform.gameObject);
                 temporaryOverlay.duration = 1f;
                 temporaryOverlay.destroyComponentOnEnd = true;
                 temporaryOverlay.animateShaderAlpha = true;
                 temporaryOverlay.originalMaterial = DekuAssets.whiteblinkingMaterial;
                 temporaryOverlay.alphaCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
-                temporaryOverlay.inspectorCharacterModel = this.animator.gameObject.GetComponent<CharacterModel>();
-            }
+				temporaryOverlay.inspectorCharacterModel = this.animator.gameObject.GetComponent<CharacterModel>();
+				temporaryOverlay.AddToCharacterModel(this.modelTransform.GetComponent<CharacterModel>());
+			}
 
-        }
+		}
 	
 
 

@@ -85,8 +85,8 @@ namespace DekuMod.Modules.Networking
 			blastAttack.radius = blastRadius;
 			blastAttack.procCoefficient = 1f;
 			blastAttack.position = base.transform.position;
-			blastAttack.damageType = DamageType.Stun1s;
-			blastAttack.attacker = base.gameObject;
+			blastAttack.damageType = new DamageTypeCombo(DamageType.Stun1s, DamageTypeExtended.Generic, DamageSource.Secondary);
+            blastAttack.attacker = base.gameObject;
 			blastAttack.crit = Util.CheckRoll(base.characterBody.crit, base.characterBody.master);
 			blastAttack.baseDamage = base.characterBody.damage * Modules.StaticValues.gobeyondDamageCoefficient;
 			blastAttack.falloffModel = BlastAttack.FalloffModel.None;

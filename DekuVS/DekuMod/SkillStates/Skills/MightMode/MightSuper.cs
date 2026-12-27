@@ -34,7 +34,7 @@ namespace DekuMod.SkillStates.Might
         private float blastDamage;
         private Vector3 blastPosition;
         private float blastForce;
-        private DamageType blastType = DamageType.Generic;
+        private DamageType blastType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
 
         private GameObject areaIndicator;
 
@@ -168,13 +168,14 @@ namespace DekuMod.SkillStates.Might
                 this.animator = this.modelTransform.GetComponent<Animator>();
                 this.characterModel = this.modelTransform.GetComponent<CharacterModel>();
 
-                TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(new GameObject());
+                TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(this.modelTransform.gameObject);
                 temporaryOverlay.duration = duration;
                 temporaryOverlay.animateShaderAlpha = true;
                 temporaryOverlay.alphaCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
                 temporaryOverlay.destroyComponentOnEnd = true;
                 temporaryOverlay.originalMaterial = DekuAssets.fullCowlingMaterial;
                 temporaryOverlay.inspectorCharacterModel = this.animator.gameObject.GetComponent<CharacterModel>();
+                temporaryOverlay.AddToCharacterModel(this.modelTransform.GetComponent<CharacterModel>());
 
 
             }
@@ -229,13 +230,14 @@ namespace DekuMod.SkillStates.Might
                 this.animator = this.modelTransform.GetComponent<Animator>();
                 this.characterModel = this.modelTransform.GetComponent<CharacterModel>();
 
-                TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(new GameObject());
+                TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(this.modelTransform.gameObject);
                 temporaryOverlay.duration = duration;
                 temporaryOverlay.animateShaderAlpha = true;
                 temporaryOverlay.alphaCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
                 temporaryOverlay.destroyComponentOnEnd = true;
                 temporaryOverlay.originalMaterial = DekuAssets.mercDashMaterial;
                 temporaryOverlay.inspectorCharacterModel = this.animator.gameObject.GetComponent<CharacterModel>();
+                temporaryOverlay.AddToCharacterModel(this.modelTransform.GetComponent<CharacterModel>());
 
 
             }
@@ -341,20 +343,22 @@ namespace DekuMod.SkillStates.Might
                             this.animator = this.modelTransform.GetComponent<Animator>();
                             this.characterModel = this.modelTransform.GetComponent<CharacterModel>();
 
-                            TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(new GameObject());
+                            TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(this.modelTransform.gameObject);
                             temporaryOverlay.duration = 0.3f;
                             temporaryOverlay.animateShaderAlpha = true;
                             temporaryOverlay.alphaCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
                             temporaryOverlay.destroyComponentOnEnd = true;
                             temporaryOverlay.originalMaterial = RoR2.LegacyResourcesAPI.Load<Material>("Materials/matHuntressFlashBright");
                             temporaryOverlay.inspectorCharacterModel = this.animator.gameObject.GetComponent<CharacterModel>();
-                            TemporaryOverlayInstance temporaryOverlay2 = TemporaryOverlayManager.AddOverlay(new GameObject());
+                            temporaryOverlay.AddToCharacterModel(this.modelTransform.GetComponent<CharacterModel>());
+                            TemporaryOverlayInstance temporaryOverlay2 = TemporaryOverlayManager.AddOverlay(this.modelTransform.gameObject);
                             temporaryOverlay2.duration = 0.3f;
                             temporaryOverlay2.animateShaderAlpha = true;
                             temporaryOverlay2.alphaCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
                             temporaryOverlay2.destroyComponentOnEnd = true;
                             temporaryOverlay2.originalMaterial = RoR2.LegacyResourcesAPI.Load<Material>("Materials/matHuntressFlashExpanded");
                             temporaryOverlay2.inspectorCharacterModel = this.animator.gameObject.GetComponent<CharacterModel>();
+                            temporaryOverlay2.AddToCharacterModel(this.modelTransform.GetComponent<CharacterModel>());
 
                         }
                         //EffectManager.SpawnEffect(Modules.DekuAssets.impactShaderEffect, new EffectData
@@ -389,7 +393,7 @@ namespace DekuMod.SkillStates.Might
                                 origin = characterBody.corePosition,
                                 damage = Modules.StaticValues.detroit2DamageCoefficient * damageStat,
                                 damageColorIndex = DamageColorIndex.Default,
-                                damageType = DamageType.Stun1s,
+                                damageType = new DamageTypeCombo(DamageType.Stun1s, DamageTypeExtended.Generic, DamageSource.Secondary),
                                 falloffModel = FalloffModel.DefaultBullet,
                                 maxDistance = StaticValues.detroit2Range,
                                 force = 0f,
@@ -535,13 +539,14 @@ namespace DekuMod.SkillStates.Might
                                     //hurtBoxGroup.hurtBoxesDeactivatorCounter = hurtBoxesDeactivatorCounter;
                                 }
 
-                                TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(new GameObject());
+                                TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(this.modelTransform.gameObject);
                                 temporaryOverlay.duration = 0.3f;
                                 temporaryOverlay.animateShaderAlpha = true;
                                 temporaryOverlay.alphaCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
                                 temporaryOverlay.destroyComponentOnEnd = true;
                                 temporaryOverlay.originalMaterial = DekuAssets.fullCowlingMaterial;
                                 temporaryOverlay.inspectorCharacterModel = this.animator.gameObject.GetComponent<CharacterModel>();
+                                temporaryOverlay.AddToCharacterModel(this.modelTransform.GetComponent<CharacterModel>());
 
                                 //base.characterDirection.forward = finalDirection;
                                 //base.characterMotor.rootMotion += finalDirection * ( StaticValues.delaware3Acceleration * moveSpeedStat / characterBody.baseMoveSpeed) * Time.fixedDeltaTime;
@@ -567,13 +572,14 @@ namespace DekuMod.SkillStates.Might
                                 this.modelTransform = base.GetModelTransform();
                                 if (this.modelTransform && EntityStates.ImpMonster.BlinkState.destealthMaterial)
                                 {
-                                    TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(new GameObject());
+                                    TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(this.modelTransform.gameObject);
                                     temporaryOverlay.duration = 1f;
                                     temporaryOverlay.destroyComponentOnEnd = true;
                                     temporaryOverlay.originalMaterial = EntityStates.ImpMonster.BlinkState.destealthMaterial;
                                     temporaryOverlay.inspectorCharacterModel = this.animator.gameObject.GetComponent<CharacterModel>();
                                     temporaryOverlay.alphaCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
                                     temporaryOverlay.animateShaderAlpha = true;
+                                    temporaryOverlay.AddToCharacterModel(this.modelTransform.GetComponent<CharacterModel>());
 
                                 }
                                 base.characterMotor.disableAirControlUntilCollision = false;
@@ -605,7 +611,7 @@ namespace DekuMod.SkillStates.Might
                                 blastAttack.baseDamage = damageMult * characterBody.damage;
                                 blastAttack.radius = radius;
                                 blastAttack.position = characterBody.corePosition;
-                                blastAttack.damageType = DamageType.Stun1s;
+                                blastAttack.damageType = new DamageTypeCombo(DamageType.Stun1s, DamageTypeExtended.Generic, DamageSource.Secondary);
                                 blastAttack.baseForce = damageMult * StaticValues.detroit3Force;
 
                                 EffectData effectData = new EffectData

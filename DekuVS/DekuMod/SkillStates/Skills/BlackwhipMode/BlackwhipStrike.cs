@@ -47,7 +47,7 @@ namespace DekuMod.SkillStates.BlackWhip
                 moveDirection = characterBody.inputBank.moveVector.normalized;
                 ApplyComponent();
                 hasFired = true;
-                Chat.AddMessage(moveDirection + "movedirection");
+                //Chat.AddMessage(moveDirection + "movedirection");
                 
             }
             if(base.fixedAge > duration)

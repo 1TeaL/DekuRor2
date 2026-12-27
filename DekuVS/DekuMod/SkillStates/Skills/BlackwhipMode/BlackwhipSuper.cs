@@ -34,7 +34,7 @@ namespace DekuMod.SkillStates.BlackWhip
         private float blastDamage;
         private Vector3 blastPosition;
         private float blastForce;
-        private DamageType blastType = DamageType.Generic;
+        private DamageType blastType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
 
         private Transform modelTransform;
         private CharacterModel characterModel;
@@ -213,7 +213,7 @@ namespace DekuMod.SkillStates.BlackWhip
             blastRadius = StaticValues.blackwhipOverdriveRadius2 * attackSpeedStat;
             blastDamage = StaticValues.blackwhipOverdriveDamage2 * damageStat * attackSpeedStat;
             blastForce = StaticValues.blackwhipOverdriveForce2 * attackSpeedStat;
-            blastType = DamageType.Stun1s;
+            blastType = new DamageTypeCombo(DamageType.Stun1s, DamageTypeExtended.Generic, DamageSource.Secondary);
             //set around deku
             blastPosition = characterBody.corePosition;
             //indicator
@@ -260,7 +260,7 @@ namespace DekuMod.SkillStates.BlackWhip
 
             blackwhipLineEffect = UnityEngine.Object.Instantiate(Modules.DekuAssets.blackwhipLineRenderer, child.FindChild("RHand").transform);
             blackwhipLineRenderer = blackwhipLineEffect.GetComponent<LineRenderer>();
-            Chat.AddMessage("blastPosition" + blastPosition);
+            //Chat.AddMessage("blastPosition" + blastPosition);
 
 
             //if (base.isAuthority && base.inputBank && base.characterDirection)

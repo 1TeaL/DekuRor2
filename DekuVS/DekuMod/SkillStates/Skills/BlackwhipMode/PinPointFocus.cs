@@ -25,7 +25,7 @@ namespace DekuMod.SkillStates.BlackWhip
         private bool hasFired;
         private string muzzleString;
 
-        public DamageType damageType = DamageType.Generic;
+        public DamageType damageType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
         private BulletAttack bulletAttack;
         private BlastAttack blastAttack;
 

@@ -87,7 +87,7 @@ namespace DekuMod
 
         public const string MODUID = "com.TeaL.DekuMod";
         public const string MODNAME = "DekuMod";
-        public const string MODVERSION = "5.0.5";
+        public const string MODVERSION = "5.1.1";
         public const float passiveRegenBonus = 0.035f;
 
         // a prefix for name tokens to prevent conflicts- please capitalize all name tokens for convention
@@ -529,7 +529,7 @@ namespace DekuMod
                             damageInfo2.crit = Util.CheckRoll(self.body.crit, self.body.master);
                             damageInfo2.attacker = self.body.gameObject;
                             damageInfo2.inflictor = self.body.gameObject;
-                            damageInfo2.damageType = DamageType.Freeze2s;
+                            damageInfo2.damageType = new DamageTypeCombo(DamageType.Freeze2s, DamageTypeExtended.Generic, DamageSource.Secondary);
                             damageInfo2.procCoefficient = 1f;
                             damageInfo2.procChainMask = default(ProcChainMask);
 

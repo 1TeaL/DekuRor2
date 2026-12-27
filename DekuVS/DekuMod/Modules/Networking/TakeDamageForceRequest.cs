@@ -104,7 +104,7 @@ namespace DekuMod.Modules.Networking
                     damage = damage,
                     position = enemycharBody.transform.position,
                     procCoefficient = StaticValues.blackwhipProc,
-                    damageType = DamageType.Generic,
+                    damageType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary),
                     crit = charcharBody.RollCrit(),
 
                 };

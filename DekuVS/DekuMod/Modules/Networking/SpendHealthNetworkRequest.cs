@@ -61,7 +61,7 @@ namespace DekuMod.Modules.Networking
                     damageInfo.crit = false;
                     damageInfo.attacker = null;
                     damageInfo.inflictor = null;
-                    damageInfo.damageType = (DamageType.NonLethal | DamageType.BypassArmor);
+                    damageInfo.damageType = new DamageTypeCombo(DamageType.NonLethal | DamageType.BypassArmor, DamageTypeExtended.Generic, DamageSource.Secondary);
                     damageInfo.procCoefficient = 0f;
                     damageInfo.procChainMask = default(ProcChainMask);
                     charBody.healthComponent.TakeDamage(damageInfo);

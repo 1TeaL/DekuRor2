@@ -28,7 +28,7 @@ namespace DekuMod.SkillStates.ShootStyle
         private float blastDamage;
         private Vector3 blastPosition;
         private float blastForce;
-        private DamageType blastType = DamageType.Generic;
+        private DamageType blastType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
 
         public enum floatState {GROUND, AIR};
         public floatState state;
@@ -48,7 +48,7 @@ namespace DekuMod.SkillStates.ShootStyle
             blastRadius = StaticValues.blastDashRadius;
             duration = StaticValues.blastDashDuration;
             fireTime = duration / 4f;
-            blastType = DamageType.Generic;
+            blastType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary);
             dashDirection = base.inputBank.moveVector;
 
             if(base.inputBank.moveVector == Vector3.zero)
@@ -98,13 +98,14 @@ namespace DekuMod.SkillStates.ShootStyle
                     this.animator = this.modelTransform.GetComponent<Animator>();
                     this.characterModel = this.modelTransform.GetComponent<CharacterModel>();
 
-                    TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(new GameObject());
+                    TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(this.modelTransform.gameObject);
                     temporaryOverlay.duration = duration;
                     temporaryOverlay.animateShaderAlpha = true;
                     temporaryOverlay.alphaCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
                     temporaryOverlay.destroyComponentOnEnd = true;
                     temporaryOverlay.originalMaterial = RoR2.LegacyResourcesAPI.Load<Material>("Materials/matHuntressFlashBright");
                     temporaryOverlay.inspectorCharacterModel = this.animator.gameObject.GetComponent<CharacterModel>();
+                    temporaryOverlay.AddToCharacterModel(this.modelTransform.GetComponent<CharacterModel>());
 
                     //TemporaryOverlayInstance temporaryOverlay = TemporaryOverlayManager.AddOverlay(new GameObject());
                     //temporaryOverlay.duration = duration;

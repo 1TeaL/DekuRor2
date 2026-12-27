@@ -96,7 +96,7 @@ namespace DekuMod.Modules.Networking
                             damage = charBody.damage * Modules.StaticValues.detroitdelawareDamageCoefficient * charBody.attackSpeed,
                             position = singularTarget.transform.position,
                             procCoefficient = 0.1f,
-                            damageType = DamageType.Stun1s,
+                            damageType = new DamageTypeCombo(DamageType.Stun1s, DamageTypeExtended.Generic, DamageSource.Secondary),
                             crit = charBody.RollCrit(),
                         };
 

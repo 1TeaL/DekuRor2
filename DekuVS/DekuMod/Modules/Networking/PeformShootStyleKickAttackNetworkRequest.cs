@@ -104,7 +104,7 @@ namespace DekuMod.Modules.Networking
                     damage = damage,
                     position = charBody.transform.position,
                     procCoefficient = 0.1f,
-                    damageType = DamageType.Generic,
+                    damageType = new DamageTypeCombo(DamageType.Generic, DamageTypeExtended.Generic, DamageSource.Secondary),
                     crit = dekucharBody.RollCrit(),
 
                 };

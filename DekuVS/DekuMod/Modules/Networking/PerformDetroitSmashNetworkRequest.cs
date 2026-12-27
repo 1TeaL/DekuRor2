@@ -88,7 +88,7 @@ namespace DekuMod.Modules.Networking
                 damage = dekucharBody.damage * Modules.StaticValues.detroitDamageCoefficient,
                 position = enemycharBody.transform.position,
                 procCoefficient = 1f,
-                damageType = DamageType.Shock5s,
+                damageType = new DamageTypeCombo(DamageType.Shock5s, DamageTypeExtended.Generic, DamageSource.Secondary),
                 crit = dekucharBody.RollCrit(),
 
             };
