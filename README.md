@@ -74,8 +74,6 @@ If you enjoy my work, support me on Ko-fi!
     - Updated for the Hallowed Concepts DLC (game version 1.5.1)
     - Removed leftover debug messages from chat
     - Fixed overlay effects on Might and Shoot Style skills
-=======
->>>>>>> 0e9915284c6942925cd520c4fcde64b8c9c8d44e
 - 5.1.0- Update
     - Updated deku to latest dlc
 - Next update(s)
