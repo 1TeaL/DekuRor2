@@ -984,6 +984,53 @@ namespace DekuMod.Modules.Survivors
             return this.trackingTarget;
         }
 
+        //mastered smash rush: the crosshair target first, otherwise the nearest living enemy. Lower levels only use the crosshair
+        public HurtBox GetSmashRushTarget(int level)
+        {
+            if (level < 2)
+            {
+                return this.trackingTarget;
+            }
+
+            if (this.trackingTarget && this.trackingTarget.healthComponent && this.trackingTarget.healthComponent.alive && this.trackingTarget.healthComponent.body)
+            {
+                return this.trackingTarget;
+            }
+
+            return GetNearestTarget(StaticValues.smashRush3TargetRange);
+        }
+
+        //the nearest living enemy in any direction
+        public HurtBox GetNearestTarget(float range)
+        {
+            BullseyeSearch nearestSearch = new BullseyeSearch();
+            nearestSearch.teamMaskFilter = TeamMask.GetEnemyTeams(this.body.teamComponent.teamIndex);
+            nearestSearch.filterByLoS = true;
+            nearestSearch.searchOrigin = this.body.corePosition;
+            nearestSearch.searchDirection = Vector3.up;
+            nearestSearch.sortMode = BullseyeSearch.SortMode.Distance;
+            nearestSearch.maxDistanceFilter = range;
+            nearestSearch.maxAngleFilter = 360f;
+            nearestSearch.RefreshCandidates();
+            nearestSearch.FilterOutGameObject(base.gameObject);
+            return nearestSearch.GetResults().FirstOrDefault<HurtBox>(hurtBox => hurtBox.healthComponent && hurtBox.healthComponent.alive && hurtBox.healthComponent.body);
+        }
+
+        //mastered measures to the edge of the enemy, otherwise big enemies would always count as far away
+        public float GetSmashRushDistance(HurtBox target, int level)
+        {
+            if (level < 2)
+            {
+                return Vector3.Distance(base.transform.position, target.transform.position);
+            }
+            CharacterBody targetBody = target.healthComponent.body;
+            Vector3 gap = targetBody.corePosition - this.body.corePosition;
+            float heightGap = Mathf.Max(Mathf.Abs(gap.y) - (targetBody.corePosition.y - targetBody.footPosition.y), 0f);
+            gap.y = 0f;
+            float sideGap = Mathf.Max(gap.magnitude - targetBody.radius, 0f);
+            return new Vector2(sideGap, heightGap).magnitude;
+        }
+
         private void OnEnable()
         {
             this.indicator.active = true;

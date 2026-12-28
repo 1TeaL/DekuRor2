@@ -198,6 +198,8 @@ namespace DekuMod.SkillStates
 
             if (this.slamIndicatorInstance) this.UpdateSlamIndicator();
         }
+        private bool hasRefunded;
+
         protected virtual void OnHitEnemyAuthority(BlastAttack.Result result)
         {
             AkSoundEngine.PostEvent("impactsfx", this.gameObject);
@@ -209,9 +211,14 @@ namespace DekuMod.SkillStates
                     scale = 1f,
 
                 }, true);
-                characterBody.skillLocator.secondary.AddOneStock();
-                characterBody.skillLocator.utility.AddOneStock();
+                //only the first hit adds stocks, so extra hits don't multiply them
+                if (!hasRefunded)
+                {
+                    characterBody.skillLocator.secondary.AddOneStock();
+                    characterBody.skillLocator.utility.AddOneStock();
+                }
             }
+            hasRefunded = true;
 
         }
         private void SetPosition(Vector3 newPosition)
@@ -282,7 +289,10 @@ namespace DekuMod.SkillStates
                                 LandingImpact();
                                 break;
                             case 2:
-                                LandingImpact();
+                                for (int i = 0; i < StaticValues.shootSwitch3Hits; i++)
+                                {
+                                    LandingImpact();
+                                }
                                 break;
                         }
                         this.outer.SetNextStateToMain();

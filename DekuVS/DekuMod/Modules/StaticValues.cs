@@ -25,11 +25,16 @@ namespace DekuMod.Modules
         internal static float plusUltraHealthCost = 0.1f;
         internal static float plusUltraHealthCost2 = 0.3f;
         internal static float plusUltraHealthCost3 = 0.6f;
+        //supers: health cost at level 10 is multiplied by this, level 20 is free
+        internal static float plusUltraHealthCostLevel2Multiplier = 0.5f;
+        internal const float superCooldown = 4f;
         internal static float bonusPlusUltraRate = 2f;
         internal static float baseRegenPlusUltra = 1/50f;
         internal static float maxPlusUltra = 100f;
         internal static float regenPlusUltraRate = 8f;
         internal static float basePlusUltraGain = 1f;
+        internal static float plusUltraGainLevel2Multiplier = 1.5f;
+        internal static float plusUltraGainLevel3Multiplier = 2f;
         internal static float skillPlusUltraGain = 2f;
         internal static float skillPlusUltraSpend = 5f;
         internal static float skill45PlusUltraSpend = 5f;
@@ -73,6 +78,9 @@ namespace DekuMod.Modules
         internal const float smashRushDashMultiplier = 1.5f;
         internal const float smashRushDash2Multiplier = 2f;
         internal const float smashRushDash3Multiplier = 3f;
+        internal const float smashRush3TargetRange = 20f; //with nobody in the crosshair, the nearest enemy this close is targeted
+        internal const float smashRush3TeleportDelay = 0.1f;
+        internal const float smashRush3TeleportGap = 2f; //space left between Deku and the enemy
         //Secondary
         internal const float delawareMaxCharge = 3f;
         internal const float delawareRadius = 7f;
@@ -116,6 +124,41 @@ namespace DekuMod.Modules
         internal const float detroit2DamageCoefficient = 3f;
         internal const float detroit3DamageCoefficient = 6f;
         internal const float detroit3DamageMultiplier = 3f;
+        internal const int detroit2MaxShots = 60; //more hits than this are merged into stronger shots
+        //amped (level 20, spends plus ultra)
+        internal const int detroitAmpHitMultiplier = 2;
+        internal const float detroitAmpRadiusMultiplier = 1.5f;
+        //internal const float detroit2AmpRangeMultiplier = 2f;
+        //Detroit Smash Quintuple: gearshifted punches that blink to the next enemy, the last one with a shockwave that carries on past it
+        internal const int detroitQuintupleHits = 5;
+        internal const float detroitQuintupleDamageCoefficient = 7.5f;
+        internal const float detroitQuintupleFinalDamageCoefficient = 30f;
+        internal const float detroitQuintupleInterval = 0.08f;
+        internal const float detroitQuintupleFinalDelay = 0.25f;
+        internal const float detroitQuintupleEndTime = 0.4f;
+        internal const float detroitQuintupleBlinkRange = 60f;
+        internal const float detroitShockwaveDamageCoefficient = 30f;
+        internal const float detroitShockwaveRange = 60f;
+        internal const float detroitShockwaveRadius = 10f;
+        internal const float detroitShockwaveEffectSpacing = 10f;
+        internal const float detroitShockwaveEffectInterval = 0.05f;
+        //amped uppercut: tornado
+        internal const float superPullRange = 60f; //also used by the amped blackwhip smash
+        internal const float superPullHeight = 15f;
+        internal const float superPullCeilingGap = 3f; //keeps the pulled enemies this far below a ceiling
+        internal const float superPullRadius = 2f; //how tightly enemies are packed together
+        internal const float superPullExtraStun = 0.5f;
+        internal const float detroit2TornadoDamageCoefficient = 120f;
+        internal const float detroit2TornadoPullTime = 0.6f;
+        internal const float detroit2TornadoHoldTime = 2f;
+        internal const float detroit2TornadoRadius = 8f; //shrinks to superPullRadius before the burst
+        internal const float detroit2TornadoSpinSpeed = 360f; //degrees per second
+        internal const float detroit2TornadoEffectInterval = 0.25f;
+        internal const float detroit2TornadoLightningRadius = 20f;
+        internal const float detroit2TornadoLightningHeight = 10f;
+        internal const float detroit2TornadoLightningScale = 10f;
+        internal const float detroit2TornadoBurstScale = 40f;
+        internal const float worldSmashRadiusMultiplier = 2f;
 
         //Shoot Style Mode
         internal const float shootSwitchRadius = 5f;
@@ -125,15 +168,20 @@ namespace DekuMod.Modules
         internal const float shootSwitchDamage = 6f;
         internal const float shootSwitchLevel2Multiplier = 1.5f;
         internal const float shootSwitchLevel3Multiplier = 2f;
-        internal const int shootSwitchFajinStacks = 3;
+        //internal const int shootSwitchFajinStacks = 3;
+        internal const int shootSwitchFajinStacks = 1;
+        internal const int shootSwitch3Hits = 2;
         //Primary
         internal const float airforceDamageCoefficient = 1f;
         internal const float airforce3DamageCoefficient = 4f;
+        internal const float airforce3BulletDamageCoefficient = 4f;
         internal const int airforceMaxRicochet = 5;
         //Secondary
         internal const float stlouis45DamageCoefficient = 2f;
         internal const float shootstyleSpeedCoefficient = 10f;
         internal const float shootstyleDamageCoefficient = 3f;
+        internal const float shootstyle2DamageCoefficient = 4f;
+        internal const float shootstyle3DamageCoefficient = 6f;
         internal const float shootstyleDashDuration = 0.5f;
         internal const float shootstyleDashTotalDuration = 1f;
         internal const float shootstyle2Multiplier = 2f;
@@ -172,6 +220,39 @@ namespace DekuMod.Modules
         internal const float stlouisLevel3Multiplier = 2f;
         internal const float stlouis3Level2Multiplier = 1.5f;
         internal const float stlouis3Level3Multiplier = 2f;
+        internal const float stlouis2MasteredDamageCoefficient = 6f;
+        internal const float stlouis3MasteredDamageCoefficient = 4f;
+        internal const int stlouis2MaxBlasts = 10;
+        //amped (level 20, spends plus ultra)
+        internal const int stlouisAmpHitMultiplier = 2;
+        internal const float stlouisAmpRadiusMultiplier = 1.5f;
+        internal const float stlouis2AmpDamageCoefficient = 15f;
+        internal const float stlouis3AmpDamageCoefficient = 6f;
+        //amped neutral: chain reaction
+        internal const int stlouisChainBlasts = 20;
+        internal const float stlouisChainInterval = 0.06f;
+        internal const float stlouisChainRange = 40f;
+        internal const float stlouisChainProcCoefficient = 0.5f;
+        //amped backward: everyone slammed into one spot
+        internal const float stlouis2PullTime = 0.5f;
+        internal const float stlouis2PullHoldTime = 0.3f;
+        internal const float stlouis2PullSlamTime = 0.2f;
+        internal const float stlouis2PullBlastRadius = 20f;
+        //amped forward: speed blitz
+        internal const int stlouis3BlitzKicks = 30;
+        internal const int stlouis3BlitzMaxKicks = 60;
+        internal const float stlouis3BlitzRange = 70f;
+        internal const float stlouis3BlitzKickRadius = 12f;
+        internal const float stlouis3BlitzSlowestInterval = 0.09f;
+        internal const float stlouis3BlitzFastestInterval = 0.02f;
+        internal const float stlouis3BlitzStartTime = 0.4f;
+        internal const float stlouis3BlitzInvincibleDuration = 6f;
+        internal const float stlouis3BlitzFinalPause = 0.35f;
+        internal const float stlouis3BlitzEndTime = 0.4f;
+        internal const int stlouis3BlitzFinalMaxEffects = 20;
+        internal const float stlouis3BlitzFinalEffectScale = 8f;
+        internal const float stlouis3BlitzFinalDamageCoefficient = 50f;
+        internal const float stlouis3BlitzProcCoefficient = 0.3f;
 
 
         //Blackwhip Mode

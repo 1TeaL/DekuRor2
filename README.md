@@ -70,6 +70,27 @@ If you enjoy my work, support me on Ko-fi!
 </details>
 
 ## Latest Changelog, Next update(s)
+- 5.2.0- Update
+    - Supers
+        - Supers now have a 4 second cooldown. Health costs are halved at level 10, and supers are free at level 20
+        - At level 20, Plus Ultra (or a stored Fajin charge) is spent automatically to amp supers into new versions:
+            - Might Neutral: Detroit Smash Quintuple, four fast Gearshift punches that blink to the next enemy when their target dies, then a huge fifth punch with a shockwave behind it
+            - Might Backward: a tornado pulls in all nearby enemies, holds them in the air, then bursts
+            - Might Forward: World Smash, teleport to the target for a fully charged smash with 2x hits and 2x radius
+            - Shoot Style Neutral: blasts set off a chain reaction from enemy to enemy
+            - Shoot Style Backward: Blackwhip pulls in all nearby enemies and slams them into one spot
+            - Shoot Style Forward: speed blitz every nearby enemy, then hit them all with one final kick
+        - Increased the damage of the Shoot Style Backward and Forward supers at level 20
+    - Plus Ultra now builds up 1.5x faster at level 10 and 2x faster at level 20
+    - Smash Rush
+        - At level 20, it now targets the nearest enemy if you aren't aiming at one, teleports faster and keeps its punch speed after teleporting
+        - Fixed Deku sometimes ending up really high after teleporting
+        - Fixed the hit after a dash or teleport always using the level 1 damage multiplier
+    - Airforce at level 20 always ricochets, and now only enters the stance when standing still on the ground
+    - Shoot Style Smash damage increased at levels 10 and 20. At level 20, killing an enemy with the kick resets all cooldowns
+    - Shoot Style Mode Switch now hits twice at level 20, and gives 1 stored Fajin charge instead of 3
+    - Fixed the Shoot Style Forward super not hitting enemies at level 20, and not dealing damage for players who aren't the host
+    - Fixed skill descriptions with wrong numbers
 - 5.1.1- Update
     - Updated for the Hallowed Concepts DLC (game version 1.5.1)
     - Removed leftover debug messages from chat

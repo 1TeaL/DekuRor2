@@ -44,13 +44,19 @@ namespace DekuMod.SkillStates.Might
 
 
             dekucon = base.GetComponent<DekuController>();
-            if (dekucon && base.isAuthority)
-            {
-                Target = dekucon.GetTrackingTarget();
-            }
+            //if (dekucon && base.isAuthority)
+            //{
+            //    Target = dekucon.GetTrackingTarget();
+            //}
             //Chat.AddMessage(swingIndex + "swing index");
 
             base.OnEnter();
+
+            //after base.OnEnter, so level is known
+            if (dekucon && base.isAuthority)
+            {
+                Target = dekucon.GetSmashRushTarget(level);
+            }
         }
 
         public override void Level1()
@@ -73,6 +79,8 @@ namespace DekuMod.SkillStates.Might
             {
                 baseDuration = 0.05f;
             }
+            //only hop as high as Deku falls before the next punch, so fast punches don't make him climb
+            this.hitHopVelocity = Mathf.Min(this.hitHopVelocity, 0.5f * Mathf.Abs(Physics.gravity.y) * baseDuration * baseEarlyExitTime / attackSpeedStat);
             dekucon.RARM.Play();
             dekucon.LARM.Play();
 
@@ -81,6 +89,11 @@ namespace DekuMod.SkillStates.Might
 
         public override void FixedUpdate()
         {
+            if (level == 2 && base.isAuthority)
+            {
+                FaceTarget();
+            }
+
             base.FixedUpdate();
 
             //if (swingIndex == 1 && this.stopwatch <= (this.baseDuration * this.attackStartTime) && keepMoving)
@@ -94,6 +107,18 @@ namespace DekuMod.SkillStates.Might
 
             //}
 
+        }
+
+        private void FaceTarget()
+        {
+            if (!Target || !Target.healthComponent || !Target.healthComponent.alive || !base.characterDirection) return;
+
+            Vector3 direction = Target.transform.position - characterBody.corePosition;
+            direction.y = 0f;
+            if (direction.sqrMagnitude > 0.01f)
+            {
+                base.characterDirection.forward = direction.normalized;
+            }
         }
 
         private void RecalculateRollSpeed()
@@ -168,14 +193,21 @@ namespace DekuMod.SkillStates.Might
 
             int actualPunchesDone = punchesDone + 1;
 
+            //check again after every punch, the old target may be dead or no longer the nearest
+            if (level == 2 && dekucon)
+            {
+                Target = dekucon.GetSmashRushTarget(level);
+            }
 
             if (Target)
             {
-                float num2 = Vector3.Distance(base.transform.position, Target.transform.position);
+                //float num2 = Vector3.Distance(base.transform.position, Target.transform.position);
+                float num2 = dekucon.GetSmashRushDistance(Target, level);
                 if (num2 >= StaticValues.smashRushDistance)
                 {
                     this.outer.SetNextState(new SmashDash
                     {
+                        punchesDone = actualPunchesDone,
                     });
                 }
                 else

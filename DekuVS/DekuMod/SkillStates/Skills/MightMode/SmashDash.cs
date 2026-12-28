@@ -1,4 +1,5 @@
 ﻿using EntityStates;
+using DekuMod.Modules;
 using DekuMod.Modules.Survivors;
 using DekuMod.SkillStates.BaseStates;
 using RoR2;
@@ -22,6 +23,7 @@ namespace DekuMod.SkillStates.Might
         public static float hopForce = 10f;
         public static float damageCoefficient = 0f;
         public float duration = 0.8f;
+        public int punchesDone = 1;
 
         public override void OnEnter()
         {
@@ -29,7 +31,8 @@ namespace DekuMod.SkillStates.Might
 
             if (dekucon && base.isAuthority)
             {
-                Target = dekucon.GetTrackingTarget();
+                //Target = dekucon.GetTrackingTarget();
+                Target = dekucon.GetSmashRushTarget(level);
             }
 
             if (!Target)
@@ -82,7 +85,8 @@ namespace DekuMod.SkillStates.Might
         public override void Level3()
         {
             base.Level3();
-            duration = 0.2f;
+            //duration = 0.2f;
+            duration = StaticValues.smashRush3TeleportDelay;
         }
 
         public override void FixedUpdate()
@@ -187,13 +191,27 @@ namespace DekuMod.SkillStates.Might
                     }
                     break;
                 case 2:
-                    if (base.fixedAge >= duration)
+                    //if (base.fixedAge >= duration)
+                    if (base.fixedAge >= duration && base.isAuthority)
                     {
-                        base.characterMotor.Motor.SetPositionAndRotation(storedPosition - base.GetAimRay().direction.normalized * 2f, Quaternion.LookRotation(base.GetAimRay().direction));
-
+                        //the enemy may have died during the delay. Without a target, punch instead of teleporting
+                        Target = dekucon.GetSmashRushTarget(level);
                         base.GetModelAnimator().SetBool("smashRushDashEnd", true);
+                        if (!Target)
+                        {
+                            this.outer.SetNextState(new SmashRushCombo
+                            {
+                                punchesDone = punchesDone,
+                            });
+                            return;
+                        }
+
+                        //base.characterMotor.Motor.SetPositionAndRotation(storedPosition - base.GetAimRay().direction.normalized * 2f, Quaternion.LookRotation(base.GetAimRay().direction));
+                        TeleportNextTo(Target.healthComponent.body);
+
                         this.outer.SetNextState(new SmashDashExit
                         {
+                            punchesDone = punchesDone,
                         });
 
                     }

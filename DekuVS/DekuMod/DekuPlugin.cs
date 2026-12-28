@@ -87,7 +87,7 @@ namespace DekuMod
 
         public const string MODUID = "com.TeaL.DekuMod";
         public const string MODNAME = "DekuMod";
-        public const string MODVERSION = "5.1.1";
+        public const string MODVERSION = "5.2.0";
         public const float passiveRegenBonus = 0.035f;
 
         // a prefix for name tokens to prevent conflicts- please capitalize all name tokens for convention
@@ -140,6 +140,7 @@ namespace DekuMod
             NetworkingAPI.RegisterMessageType<TakeDamageForceRequest>();
             NetworkingAPI.RegisterMessageType<SetDodgeStateMachine>();
             NetworkingAPI.RegisterMessageType<BlackwhipImmobilizeRequest>();
+            NetworkingAPI.RegisterMessageType<PerformSuperPullNetworkRequest>();
 
             NetworkingAPI.RegisterMessageType<PerformDetroitDelawareNetworkRequest>();
             NetworkingAPI.RegisterMessageType<PerformFinalSmashNetworkRequest>();

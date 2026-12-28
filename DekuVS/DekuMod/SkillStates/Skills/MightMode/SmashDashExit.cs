@@ -12,6 +12,7 @@ namespace DekuMod.SkillStates.Might
     public class SmashDashExit : BaseMeleeAttack
     {
         public HurtBox Target;
+        public int punchesDone = 1;
         public override void OnEnter()
         {
             characterBody.SetAimTimer(1f);
@@ -40,25 +41,49 @@ namespace DekuMod.SkillStates.Might
 
             this.impactSound = Modules.DekuAssets.kickHitSoundEvent.index;
             
-            switch (level)
-            {
-                case 0:
-                    damageCoefficient *= StaticValues.smashRushDashMultiplier;
-                    break;
-                case 1:
-                    damageCoefficient *= StaticValues.smashRushDash2Multiplier;
-                    break;
-                case 2:
-                    damageCoefficient *= StaticValues.smashRushDash3Multiplier;
-                    break;
-            }
+            //level isn't known yet here, so this always used the level 1 multiplier. Moved to Level1, 2 and 3 below
+            //switch (level)
+            //{
+            //    case 0:
+            //        damageCoefficient *= StaticValues.smashRushDashMultiplier;
+            //        break;
+            //    case 1:
+            //        damageCoefficient *= StaticValues.smashRushDash2Multiplier;
+            //        break;
+            //    case 2:
+            //        damageCoefficient *= StaticValues.smashRushDash3Multiplier;
+            //        break;
+            //}
             dekucon = base.GetComponent<DekuController>();
-            if (dekucon && base.isAuthority)
-            {
-                Target = dekucon.GetTrackingTarget();
-            }
+            //if (dekucon && base.isAuthority)
+            //{
+            //    Target = dekucon.GetTrackingTarget();
+            //}
 
             base.OnEnter();
+
+            if (dekucon && base.isAuthority)
+            {
+                Target = dekucon.GetSmashRushTarget(level);
+            }
+        }
+
+        public override void Level1()
+        {
+            damageCoefficient *= StaticValues.smashRushDashMultiplier;
+        }
+        public override void Level2()
+        {
+            damageCoefficient *= StaticValues.smashRushDash2Multiplier;
+        }
+        public override void Level3()
+        {
+            damageCoefficient *= StaticValues.smashRushDash3Multiplier;
+
+            //keep the punch speed built up before the teleport, same as SmashRushCombo
+            punchesDone = Mathf.Min(punchesDone, 20);
+            this.baseDuration = Mathf.Max(0.5f / (1 + ((float)punchesDone / 10)), 0.05f);
+            this.hitHopVelocity = Mathf.Min(this.hitHopVelocity, 0.5f * Mathf.Abs(Physics.gravity.y) * baseDuration * baseEarlyExitTime / attackSpeedStat);
         }
 
 
@@ -96,7 +121,8 @@ namespace DekuMod.SkillStates.Might
 
             this.outer.SetNextState(new SmashRushCombo
             {
-                swingIndex = index
+                swingIndex = index,
+                punchesDone = punchesDone + 1,
             });
             //if (dekucon && base.isAuthority)
             //{
@@ -137,14 +163,26 @@ namespace DekuMod.SkillStates.Might
 
             if (characterDirection)
             {
-                characterDirection.forward = base.GetAimRay().direction;
+                //characterDirection.forward = base.GetAimRay().direction;
+                Vector3 direction = base.GetAimRay().direction;
+                if (level == 2 && Target)
+                {
+                    Vector3 toTarget = Target.transform.position - characterBody.corePosition;
+                    toTarget.y = 0f;
+                    if (toTarget.sqrMagnitude > 0.01f)
+                    {
+                        direction = toTarget.normalized;
+                    }
+                }
+                characterDirection.forward = direction;
             }
 
-            if (this.stopwatch >= this.duration && base.isAuthority)
-            {
-                this.outer.SetNextStateToMain();
-                return;
-            }
+            //BaseMeleeAttack already does this. Here it could cancel the next punch when attacking fast
+            //if (this.stopwatch >= this.duration && base.isAuthority)
+            //{
+            //    this.outer.SetNextStateToMain();
+            //    return;
+            //}
         }
         public override void OnExit()
         {

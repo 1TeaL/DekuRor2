@@ -63,6 +63,34 @@ namespace DekuMod.SkillStates.BaseStates
             walkCancelTime = 2f;
         }
 
+        //lands level with the enemy, on the side Deku came from
+        public void TeleportNextTo(CharacterBody targetBody)
+        {
+            float footOffset = characterBody.corePosition.y - characterBody.footPosition.y;
+
+            Vector3 side = characterBody.corePosition - targetBody.corePosition;
+            side.y = 0f;
+            //directly above or below, so use the way Deku is facing
+            side = side.sqrMagnitude > 0.01f ? side.normalized : -base.characterDirection.forward;
+
+            Vector3 destination = targetBody.corePosition + side * (targetBody.radius + StaticValues.smashRush3TeleportGap);
+            if (targetBody.characterMotor && targetBody.characterMotor.isGrounded)
+            {
+                destination.y = targetBody.footPosition.y + footOffset;
+            }
+
+            //stop at walls and slopes in between
+            RaycastHit hit;
+            if (Physics.Linecast(targetBody.corePosition, destination, out hit, LayerIndex.world.mask))
+            {
+                destination = hit.point + hit.normal * footOffset;
+            }
+
+            base.characterMotor.velocity = Vector3.zero;
+            base.characterMotor.Motor.SetPositionAndRotation(destination, Quaternion.identity, true);
+            base.characterDirection.forward = -side;
+        }
+
         public virtual void Level1()
         {
 

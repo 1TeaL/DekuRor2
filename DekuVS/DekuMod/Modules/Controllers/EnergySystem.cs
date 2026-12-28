@@ -90,7 +90,19 @@ namespace DekuMod.Modules.Survivors
                 //    }
                 //}
 
-                currentPlusUltra += StaticValues.basePlusUltraGain * plusUltraRate * Time.fixedDeltaTime;
+                //gain increases at level 10 and 20
+                plusUltraGain = StaticValues.basePlusUltraGain;
+                if (characterBody.level >= 20)
+                {
+                    plusUltraGain *= StaticValues.plusUltraGainLevel3Multiplier;
+                }
+                else if (characterBody.level >= 10)
+                {
+                    plusUltraGain *= StaticValues.plusUltraGainLevel2Multiplier;
+                }
+
+                //currentPlusUltra += StaticValues.basePlusUltraGain * plusUltraRate * Time.fixedDeltaTime;
+                currentPlusUltra += plusUltraGain * plusUltraRate * Time.fixedDeltaTime;
                 
             }
 

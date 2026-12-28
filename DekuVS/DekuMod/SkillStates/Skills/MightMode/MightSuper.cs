@@ -46,8 +46,18 @@ namespace DekuMod.SkillStates.Might
         private float attackStartTime;
 
         private int super2NumberOfHits;
-        private float super2Interval;
-        private float super2Stopwatch;
+        //private float super2Interval;
+        //private float super2Stopwatch;
+        private int super2ShotsFired;
+
+        private Vector3 shockwaveStart;
+        private Vector3 shockwaveDirection;
+        private int shockwaveEffects;
+        private float shockwaveStartTime;
+
+        private HurtBox quintupleTarget;
+        private int quintupleHitsDone;
+        private float quintupleNextHitTime;
 
         private float attackStopwatch;
         private float maxCharge;
@@ -143,12 +153,25 @@ namespace DekuMod.SkillStates.Might
             {
                 blastRadius = StaticValues.detroitRadius;
             }
+            if (amped)
+            {
+                blastRadius *= StaticValues.detroitAmpRadiusMultiplier;
+            }
             blastDamage = StaticValues.detroitDamageCoefficient * damageStat * attackSpeedStat;
+            if (amped)
+            {
+                characterDirection.forward = base.GetAimRay().direction;
+            }
 			//set in front of deku exactly
 			blastPosition = characterBody.corePosition + (characterDirection.forward * (StaticValues.detroitRadius * 0.5f));
             blastForce = StaticValues.detroitForce;
             duration = 0.83f;
             attackStartTime = duration * 0.3f;
+            if (amped)
+            {
+                quintupleNextHitTime = attackStartTime;
+                duration = attackStartTime + (StaticValues.detroitQuintupleHits - 2) * StaticValues.detroitQuintupleInterval + StaticValues.detroitQuintupleFinalDelay + StaticValues.detroitQuintupleEndTime;
+            }
             this.areaIndicator = UnityEngine.Object.Instantiate<GameObject>(ArrowRain.areaIndicatorPrefab);
             this.areaIndicator.SetActive(true);
             //play animation of quick punch
@@ -205,18 +228,31 @@ namespace DekuMod.SkillStates.Might
             attackStartTime = duration * 0.5f;
             dekucon.RARM.Play();
 
+            //switch (level)
+            //{
+                //case 0:
+                    //super2Interval = (duration - attackStartTime) / super2NumberOfHits;
+                    //break;
+                //case 1:
+                    //super2Interval = (duration - attackStartTime) / (super2NumberOfHits * StaticValues.detroit2Level2Multiplier);
+                    //break;
+                //case 2:
+                    //super2Interval = (duration - attackStartTime) / (super2NumberOfHits * StaticValues.detroit2Level3Multiplier);
+                    //break;
+            //}
             switch (level)
             {
-                case 0:
-                    super2Interval = (duration - attackStartTime) / super2NumberOfHits;
-                    break;
                 case 1:
-                    super2Interval = (duration - attackStartTime) / (super2NumberOfHits * StaticValues.detroit2Level2Multiplier);
+                    super2NumberOfHits = Mathf.RoundToInt(super2NumberOfHits * StaticValues.detroit2Level2Multiplier);
                     break;
                 case 2:
-                    super2Interval = (duration - attackStartTime) / (super2NumberOfHits * StaticValues.detroit2Level3Multiplier);
+                    super2NumberOfHits = Mathf.RoundToInt(super2NumberOfHits * StaticValues.detroit2Level3Multiplier);
                     break;
             }
+            //if (amped)
+            //{
+            //    super2NumberOfHits *= StaticValues.detroitAmpHitMultiplier;
+            //}
             //play animation of uppercut
             base.PlayAnimation("FullBody, Override", "DetroitSmash2");
             if (isAuthority && Config.allowVoice.Value)
@@ -273,7 +309,9 @@ namespace DekuMod.SkillStates.Might
             base.characterMotor.velocity = Vector3.zero;
             base.characterMotor.useGravity = false;
             detroit3state = super3State.CHARGING;
-
+            //World Smash starts fully charged
+            chargePercent = amped ? 1f : 0f;
+            IndicatorUpdator();
 
         }
         public override void FixedUpdate()
@@ -283,6 +321,11 @@ namespace DekuMod.SkillStates.Might
 			switch(state)
 			{
 				case superState.SUPER1:
+                    if (amped)
+                    {
+                        QuintupleUpdate();
+                        break;
+                    }
 					if(base.fixedAge > attackStartTime && !hasFired)
 					{
 						hasFired = true;
@@ -304,36 +347,40 @@ namespace DekuMod.SkillStates.Might
                             rotation = Quaternion.LookRotation(characterDirection.forward),
                         };
                         EffectManager.SimpleMuzzleFlash(DekuAssets.mageLightningBombEffectPrefab, gameObject, "RHand", false);
-                        switch (level)
+                        if (level == 2 && dekucon.RARMGEARSHIFT.isStopped)
                         {
-                            case 0:
-                                blastAttack.Fire();
-                                EffectManager.SpawnEffect(DekuAssets.detroitEffect, effectData2, true);
-                                EffectManager.SpawnEffect(DekuAssets.lightningNovaEffectPrefab, effectData, true);
-                                break;
-                            case 1:
-                                blastAttack.Fire();
-                                blastAttack.Fire();
-                                EffectManager.SpawnEffect(DekuAssets.detroitEffect, effectData2, true);
-                                EffectManager.SpawnEffect(DekuAssets.lightningNovaEffectPrefab, effectData, true);
-                                EffectManager.SpawnEffect(DekuAssets.sonicboomEffectPrefab, effectData, true);
-                                break;
-                            case 2:
-                                blastAttack.Fire();
-                                blastAttack.Fire();
-                                blastAttack.Fire();
-                                blastAttack.Fire();
-                                blastAttack.Fire();
-                                EffectManager.SpawnEffect(DekuAssets.detroitEffect, effectData2, true);
-                                EffectManager.SpawnEffect(DekuAssets.mageLightningBombEffectPrefab, effectData, true);
-                                EffectManager.SpawnEffect(DekuAssets.mageLightningBombEffectPrefab, effectData, true);
-                                EffectManager.SpawnEffect(DekuAssets.lightningNovaEffectPrefab, effectData, true);
-                                EffectManager.SpawnEffect(DekuAssets.sonicboomEffectPrefab, effectData, true);
-                                if (dekucon.RARMGEARSHIFT.isStopped)
-                                {
-                                    dekucon.RARMGEARSHIFT.Play();
-                                }
-                                break;
+                            dekucon.RARMGEARSHIFT.Play();
+                        }
+                        //only the owning player fires, otherwise every player in the lobby deals the damage again
+                        if (base.isAuthority)
+                        {
+                            switch (level)
+                            {
+                                case 0:
+                                    blastAttack.Fire();
+                                    EffectManager.SpawnEffect(DekuAssets.detroitEffect, effectData2, true);
+                                    EffectManager.SpawnEffect(DekuAssets.lightningNovaEffectPrefab, effectData, true);
+                                    break;
+                                case 1:
+                                    blastAttack.Fire();
+                                    blastAttack.Fire();
+                                    EffectManager.SpawnEffect(DekuAssets.detroitEffect, effectData2, true);
+                                    EffectManager.SpawnEffect(DekuAssets.lightningNovaEffectPrefab, effectData, true);
+                                    EffectManager.SpawnEffect(DekuAssets.sonicboomEffectPrefab, effectData, true);
+                                    break;
+                                case 2:
+                                    blastAttack.Fire();
+                                    blastAttack.Fire();
+                                    blastAttack.Fire();
+                                    blastAttack.Fire();
+                                    blastAttack.Fire();
+                                    EffectManager.SpawnEffect(DekuAssets.detroitEffect, effectData2, true);
+                                    EffectManager.SpawnEffect(DekuAssets.mageLightningBombEffectPrefab, effectData, true);
+                                    EffectManager.SpawnEffect(DekuAssets.mageLightningBombEffectPrefab, effectData, true);
+                                    EffectManager.SpawnEffect(DekuAssets.lightningNovaEffectPrefab, effectData, true);
+                                    EffectManager.SpawnEffect(DekuAssets.sonicboomEffectPrefab, effectData, true);
+                                    break;
+                            }
                         }
 
 
@@ -381,17 +428,26 @@ namespace DekuMod.SkillStates.Might
 				case superState.SUPER2:
                     if (base.fixedAge > attackStartTime)
                     {
-                        super2Stopwatch += Time.fixedDeltaTime;
-                        if(super2Stopwatch > super2Interval)
+                        //super2Stopwatch += Time.fixedDeltaTime;
+                        //if(super2Stopwatch > super2Interval)
+                        //{
+                        //    super2Stopwatch = 0f;
+                        //fire however many shots are due by now, so none are lost to the game's tick rate
+                        int totalShots = Mathf.Min(super2NumberOfHits, StaticValues.detroit2MaxShots);
+                        float shotDamageMultiplier = (float)super2NumberOfHits / totalShots;
+                        int shotsDue = Mathf.FloorToInt(totalShots * Mathf.Clamp01((base.fixedAge - attackStartTime) / (duration - attackStartTime)));
+                        //amped uses the tornado below instead of the shots
+                        //while (base.isAuthority && super2ShotsFired < shotsDue)
+                        while (base.isAuthority && !amped && super2ShotsFired < shotsDue)
                         {
-                            super2Stopwatch = 0f;
+                            super2ShotsFired++;
 
                             var bulletAttack = new BulletAttack
                             {
                                 bulletCount = 1U,
                                 aimVector = Vector3.up,
                                 origin = characterBody.corePosition,
-                                damage = Modules.StaticValues.detroit2DamageCoefficient * damageStat,
+                                damage = Modules.StaticValues.detroit2DamageCoefficient * damageStat * shotDamageMultiplier,
                                 damageColorIndex = DamageColorIndex.Default,
                                 damageType = new DamageTypeCombo(DamageType.Stun1s, DamageTypeExtended.Generic, DamageSource.Secondary),
                                 falloffModel = FalloffModel.DefaultBullet,
@@ -424,7 +480,10 @@ namespace DekuMod.SkillStates.Might
                         if(!hasFired)
                         {
                             hasFired = true;
-
+                            if (amped && base.isAuthority)
+                            {
+                                StartTornado();
+                            }
 
                             //EffectManager.SpawnEffect(Modules.DekuAssets.impactShaderEffect, new EffectData
                             //{
@@ -463,7 +522,7 @@ namespace DekuMod.SkillStates.Might
                             {
                                 //Chat.AddMessage("charging" + chargePercent);
                                 //base.PlayAnimation("FullBody, Override", "SmashFullCharge", "Attack.playbackRate", 1f);
-                                this.chargePercent = base.fixedAge / this.maxCharge;
+                                this.chargePercent = amped ? 1f : base.fixedAge / this.maxCharge;
                                 this.randRelPos = new Vector3((float)Random.Range(-12, 12) / 4f, (float)Random.Range(-12, 12) / 4f, (float)Random.Range(-12, 12) / 4f);
                                 //this.randFreq = Random.Range(baseMaxCharge * 50, this.baseMaxCharge * 100) / 100;
                                 this.randFreq = Random.Range(1, this.baseMaxCharge * 100) / 100;
@@ -550,6 +609,14 @@ namespace DekuMod.SkillStates.Might
 
                                 //base.characterDirection.forward = finalDirection;
                                 //base.characterMotor.rootMotion += finalDirection * ( StaticValues.delaware3Acceleration * moveSpeedStat / characterBody.baseMoveSpeed) * Time.fixedDeltaTime;
+
+                                //World Smash teleports straight there instead of travelling
+                                if (amped)
+                                {
+                                    WorldSmashTeleport();
+                                    detroit3state = super3State.END;
+                                    break;
+                                }
 
                                 this.SetPosition(Vector3.Lerp(startPos, areaIndicator.transform.position, detroit3DashTime / 0.3f));
 
@@ -663,6 +730,18 @@ namespace DekuMod.SkillStates.Might
 
 
 
+                                //World Smash
+                                if (amped)
+                                {
+                                    for (int i = 0; i < 5 * (StaticValues.detroitAmpHitMultiplier - 1); i++)
+                                    {
+                                        blastAttack.Fire();
+                                    }
+                                    effectData2.scale = StaticValues.worldSmashRadiusMultiplier;
+                                    EffectManager.SpawnEffect(DekuAssets.detroitEffect, effectData2, true);
+                                    EffectManager.SpawnEffect(DekuAssets.mageLightningBombEffectPrefab, effectData, true);
+                                }
+
                                 AkSoundEngine.PostEvent("impactsfx", this.gameObject);
 
 
@@ -676,6 +755,27 @@ namespace DekuMod.SkillStates.Might
 
 			
 		}
+
+        private void WorldSmashTeleport()
+        {
+            Vector3 destination = areaIndicator.transform.position;
+            if (raycastHit.collider)
+            {
+                //stand off whatever was aimed at, so Deku doesn't end up inside it
+                destination += raycastHit.normal * Vector3.Distance(characterBody.corePosition, characterBody.footPosition);
+            }
+
+            EffectData blinkEffect = new EffectData
+            {
+                origin = characterBody.corePosition,
+                rotation = Util.QuaternionSafeLookRotation(destination - characterBody.corePosition),
+            };
+            EffectManager.SpawnEffect(EvisDash.blinkPrefab, blinkEffect, true);
+            this.SetPosition(destination);
+            blinkEffect.origin = destination;
+            EffectManager.SpawnEffect(EvisDash.blinkPrefab, blinkEffect, true);
+            Util.PlaySound(EvisDash.endSoundString, base.gameObject);
+        }
 
         private void SetPosition(Vector3 newPosition)
         {
@@ -699,6 +799,10 @@ namespace DekuMod.SkillStates.Might
             }
             this.damageMult = Modules.StaticValues.detroit3DamageCoefficient + StaticValues.detroit3DamageMultiplier * (this.chargePercent * Modules.StaticValues.detroit3DamageCoefficient);
             this.radius = (this.baseRadius * this.damageMult) / 4f;
+            if (amped)
+            {
+                this.radius *= StaticValues.worldSmashRadiusMultiplier;
+            }
             this.maxMoveVec = this.maxDistance * direction;
 
             if (this.areaIndicator)
@@ -730,6 +834,186 @@ namespace DekuMod.SkillStates.Might
                     break;
 
             }
+        }
+
+        //amped neutral: four gearshifted punches, then a big one with the shockwave
+        private void QuintupleUpdate()
+        {
+            if (base.isAuthority && quintupleHitsDone < StaticValues.detroitQuintupleHits)
+            {
+                //hover until the last punch, so blinking to a flyer doesn't drop Deku
+                base.characterMotor.velocity = Vector3.zero;
+            }
+
+            while (quintupleHitsDone < StaticValues.detroitQuintupleHits && base.fixedAge > quintupleNextHitTime)
+            {
+                quintupleHitsDone++;
+                QuintuplePunch(quintupleHitsDone == StaticValues.detroitQuintupleHits);
+            }
+
+            if (base.isAuthority && quintupleHitsDone == StaticValues.detroitQuintupleHits)
+            {
+                ShockwaveEffects();
+            }
+            if (base.fixedAge > duration && base.isAuthority)
+            {
+                this.outer.SetNextStateToMain();
+            }
+        }
+
+        private void QuintuplePunch(bool isFinal)
+        {
+            if (dekucon.RARMGEARSHIFT.isStopped)
+            {
+                dekucon.RARMGEARSHIFT.Play();
+            }
+            EffectManager.SimpleMuzzleFlash(DekuAssets.mageLightningBombEffectPrefab, gameObject, "RHand", false);
+            AkSoundEngine.PostEvent("impactsfx", this.gameObject);
+
+            if (quintupleHitsDone == StaticValues.detroitQuintupleHits - 1)
+            {
+                //wind up for the last punch
+                quintupleNextHitTime += StaticValues.detroitQuintupleFinalDelay;
+                base.PlayAnimation("FullBody, Override", "DetroitSmash1");
+            }
+            else if (!isFinal)
+            {
+                quintupleNextHitTime += StaticValues.detroitQuintupleInterval;
+                base.PlayCrossfade("FullBody, Override", quintupleHitsDone % 2 == 0 ? "SmashRushL" : "SmashRushR", "Slash.playbackRate", StaticValues.detroitQuintupleInterval, 0.01f);
+            }
+
+            //only the owning player fires, otherwise every player in the lobby deals the damage again
+            if (!base.isAuthority) return;
+
+            FindQuintupleTarget();
+
+            blastAttack.position = blastPosition;
+            blastAttack.baseDamage = (isFinal ? StaticValues.detroitQuintupleFinalDamageCoefficient : StaticValues.detroitQuintupleDamageCoefficient) * damageStat * attackSpeedStat;
+            //the first punches hold enemies in place, otherwise they'd be knocked away from the last one
+            blastAttack.baseForce = isFinal ? blastForce : 0f;
+            blastAttack.damageType = new DamageTypeCombo(DamageType.Stun1s, DamageTypeExtended.Generic, DamageSource.Secondary);
+            blastAttack.Fire();
+
+            EffectData areaEffect = new EffectData
+            {
+                scale = blastRadius,
+                origin = characterBody.corePosition,
+                rotation = Quaternion.LookRotation(characterDirection.forward),
+            };
+            EffectData punchEffect = new EffectData
+            {
+                scale = isFinal ? StaticValues.detroitAmpRadiusMultiplier : 1f,
+                origin = characterBody.corePosition,
+                rotation = Quaternion.LookRotation(characterDirection.forward),
+            };
+            EffectManager.SpawnEffect(DekuAssets.detroitEffect, punchEffect, true);
+            EffectManager.SpawnEffect(DekuAssets.sonicboomEffectPrefab, areaEffect, true);
+            if (isFinal)
+            {
+                EffectManager.SpawnEffect(DekuAssets.mageLightningBombEffectPrefab, areaEffect, true);
+                EffectManager.SpawnEffect(DekuAssets.lightningNovaEffectPrefab, areaEffect, true);
+                FireShockwave();
+            }
+        }
+
+        //blinks to the nearest enemy once the target dies or gets out of reach. With nobody near, Deku keeps punching where he is
+        private void FindQuintupleTarget()
+        {
+            blastPosition = characterBody.corePosition + (characterDirection.forward * (StaticValues.detroitRadius * 0.5f));
+
+            if (quintupleHitsDone == 1)
+            {
+                quintupleTarget = dekucon.GetTrackingTarget();
+            }
+            if (IsInPunchReach(quintupleTarget)) return;
+
+            quintupleTarget = dekucon.GetNearestTarget(StaticValues.detroitQuintupleBlinkRange);
+            //the first punch lands where Deku is, like the normal version
+            if (!quintupleTarget || quintupleHitsDone == 1) return;
+
+            EffectData blinkEffect = new EffectData
+            {
+                origin = characterBody.corePosition,
+                rotation = Util.QuaternionSafeLookRotation(quintupleTarget.transform.position - characterBody.corePosition),
+            };
+            EffectManager.SpawnEffect(EvisDash.blinkPrefab, blinkEffect, true);
+            TeleportNextTo(quintupleTarget.healthComponent.body);
+            blinkEffect.origin = characterBody.corePosition;
+            EffectManager.SpawnEffect(EvisDash.blinkPrefab, blinkEffect, true);
+            Util.PlaySound(EvisDash.endSoundString, base.gameObject);
+
+            blastPosition = characterBody.corePosition + (characterDirection.forward * (StaticValues.detroitRadius * 0.5f));
+        }
+
+        private bool IsInPunchReach(HurtBox target)
+        {
+            if (!target || !target.healthComponent || !target.healthComponent.alive || !target.healthComponent.body) return false;
+            CharacterBody targetBody = target.healthComponent.body;
+            return Vector3.Distance(blastPosition, targetBody.corePosition) - targetBody.radius <= blastRadius;
+        }
+
+        //hits everything in a line past the punch
+        private void FireShockwave()
+        {
+            shockwaveStartTime = base.fixedAge;
+            shockwaveDirection = base.GetAimRay().direction;
+            shockwaveStart = blastPosition + shockwaveDirection * blastRadius;
+
+            new BulletAttack
+            {
+                bulletCount = 1U,
+                aimVector = shockwaveDirection,
+                origin = shockwaveStart,
+                damage = StaticValues.detroitShockwaveDamageCoefficient * damageStat * attackSpeedStat,
+                damageColorIndex = DamageColorIndex.Default,
+                damageType = new DamageTypeCombo(DamageType.Stun1s, DamageTypeExtended.Generic, DamageSource.Secondary),
+                falloffModel = FalloffModel.None,
+                maxDistance = StaticValues.detroitShockwaveRange,
+                force = blastForce,
+                hitMask = LayerIndex.CommonMasks.bullet,
+                minSpread = 0f,
+                maxSpread = 0f,
+                isCrit = RollCrit(),
+                owner = gameObject,
+                muzzleName = "RHand",
+                smartCollision = false,
+                procChainMask = default,
+                procCoefficient = 1f,
+                radius = StaticValues.detroitShockwaveRadius,
+                sniper = false,
+                stopperMask = LayerIndex.noCollision.mask,
+                weapon = null,
+                spreadPitchScale = 0f,
+                spreadYawScale = 0f,
+                queryTriggerInteraction = QueryTriggerInteraction.UseGlobal,
+                hitEffectPrefab = DekuAssets.dekuHitImpactEffect
+            }.Fire();
+        }
+
+        //rings travelling away from Deku
+        private void ShockwaveEffects()
+        {
+            int effectsDue = Mathf.Min(Mathf.FloorToInt((base.fixedAge - shockwaveStartTime) / StaticValues.detroitShockwaveEffectInterval), Mathf.RoundToInt(StaticValues.detroitShockwaveRange / StaticValues.detroitShockwaveEffectSpacing));
+            while (shockwaveEffects < effectsDue)
+            {
+                shockwaveEffects++;
+                EffectData shockwaveEffect = new EffectData
+                {
+                    origin = shockwaveStart + shockwaveDirection * (StaticValues.detroitShockwaveEffectSpacing * shockwaveEffects),
+                    scale = StaticValues.detroitShockwaveRadius,
+                    rotation = Util.QuaternionSafeLookRotation(shockwaveDirection),
+                };
+                EffectManager.SpawnEffect(DekuAssets.sonicboomEffectPrefab, shockwaveEffect, true);
+                EffectManager.SpawnEffect(DekuAssets.mageLightningBombEffectPrefab, shockwaveEffect, true);
+            }
+        }
+
+        //the server moves the enemies, so Deku is free to act while the tornado holds them
+        private void StartTornado()
+        {
+            Vector3 holdPoint = GetPointAbove(characterBody.corePosition, StaticValues.superPullHeight);
+            float tornadoDamage = StaticValues.detroit2TornadoDamageCoefficient * damageStat * attackSpeedStat;
+            new PerformSuperPullNetworkRequest(characterBody.masterObjectId, true, holdPoint, holdPoint, tornadoDamage, RollCrit()).Send(NetworkDestination.Server);
         }
 
         public override void OnExit()

@@ -16,6 +16,8 @@ namespace DekuMod.SkillStates
 	{
         public enum superState { SUPER1, SUPER2, SUPER3 };
         public superState state;
+        //level 20 only: plus ultra or a stored fajin charge was spent to power up this super
+        public bool amped;
 
         public override void OnEnter()
 		{
@@ -45,6 +47,12 @@ namespace DekuMod.SkillStates
                     BackwardSuper();
                     state = superState.SUPER2;
                 }
+                else
+                {
+                    //sideways and diagonal count as neutral
+                    NeutralSuper();
+                    state = superState.SUPER1;
+                }
 
             }
         }
@@ -55,135 +63,209 @@ namespace DekuMod.SkillStates
 
 		}
 
-        protected virtual void NeutralSuper()
+        //a point above the given one, kept below any ceiling
+        protected static Vector3 GetPointAbove(Vector3 position, float height)
         {
+            RaycastHit ceiling;
+            if (Physics.Raycast(position, Vector3.up, out ceiling, height + StaticValues.superPullCeilingGap, LayerIndex.world.mask))
+            {
+                height = Mathf.Max(ceiling.distance - StaticValues.superPullCeilingGap, 0f);
+            }
+            return position + Vector3.up * height;
+        }
 
+        private void PaySuperCost(int bars)
+        {
+            float meterCost = StaticValues.super1Cost;
+            if (bars == 2) meterCost = StaticValues.super2Cost;
+            if (bars == 3) meterCost = StaticValues.super3Cost;
+
+            //a stored fajin charge is used before any meter. At level 20 supers are free, so it amps instead
             if (characterBody.HasBuff(Buffs.fajinStoredBuff))
             {
-                //free- spend the fajin stack
-                characterBody.ApplyBuff(Buffs.fajinStoredBuff.buffIndex, characterBody.GetBuffCount(Buffs.fajinStoredBuff)-1);
-            }
-            else if (energySystem.currentPlusUltra > Modules.StaticValues.super1Cost)
-            {
-                energySystem.SpendPlusUltra(Modules.StaticValues.super1Cost);
-
-            }
-            else
-            {
-                //check how many segments missing
-                float missingMeter = StaticValues.super1Cost - energySystem.currentPlusUltra;
-                float barsMissing = Mathf.FloorToInt((float)missingMeter / StaticValues.barCostCheck);
-
-
-                float healthCost = 0.1f;
-                switch (barsMissing)
-                {
-                    case 1:
-                        healthCost = StaticValues.plusUltraHealthCost;
-                        break;
-                    case 2:
-                        healthCost = StaticValues.plusUltraHealthCost2;
-                        break;
-                    case 3:
-                        healthCost = StaticValues.plusUltraHealthCost3;
-                        break;
-                }
-
-
                 if (base.isAuthority)
                 {
-                    new SpendHealthNetworkRequest(base.characterBody.masterObjectId, characterBody.healthComponent.fullHealth * healthCost).Send(NetworkDestination.Clients);
-
+                    characterBody.ApplyBuff(Buffs.fajinStoredBuff.buffIndex, characterBody.GetBuffCount(Buffs.fajinStoredBuff) - 1);
                 }
+                amped = level == 2;
+                return;
             }
+
+            if (energySystem.currentPlusUltra >= meterCost)
+            {
+                energySystem.SpendPlusUltra(meterCost);
+                amped = level == 2;
+                return;
+            }
+
+            //level 20: free, just not amped
+            if (level == 2)
+            {
+                return;
+            }
+
+            //spend the full bars available, then pay health for the missing ones
+            int barsOwned = Mathf.Min(Mathf.FloorToInt(energySystem.currentPlusUltra / StaticValues.super1Cost), bars - 1);
+            if (barsOwned > 0)
+            {
+                energySystem.SpendPlusUltra(barsOwned * StaticValues.super1Cost);
+            }
+
+            float healthCost = StaticValues.plusUltraHealthCost;
+            switch (bars - barsOwned)
+            {
+                case 2:
+                    healthCost = StaticValues.plusUltraHealthCost2;
+                    break;
+                case 3:
+                    healthCost = StaticValues.plusUltraHealthCost3;
+                    break;
+            }
+            if (level == 1)
+            {
+                healthCost *= StaticValues.plusUltraHealthCostLevel2Multiplier;
+            }
+
+            if (base.isAuthority)
+            {
+                new SpendHealthNetworkRequest(base.characterBody.masterObjectId, characterBody.healthComponent.fullHealth * healthCost).Send(NetworkDestination.Clients);
+            }
+        }
+
+        protected virtual void NeutralSuper()
+        {
+            PaySuperCost(1);
+
+            //if (characterBody.HasBuff(Buffs.fajinStoredBuff))
+            //{
+                ////free- spend the fajin stack
+                //characterBody.ApplyBuff(Buffs.fajinStoredBuff.buffIndex, characterBody.GetBuffCount(Buffs.fajinStoredBuff)-1);
+            //}
+            //else if (energySystem.currentPlusUltra > Modules.StaticValues.super1Cost)
+            //{
+                //energySystem.SpendPlusUltra(Modules.StaticValues.super1Cost);
+
+            //}
+            //else
+            //{
+                ////check how many segments missing
+                //float missingMeter = StaticValues.super1Cost - energySystem.currentPlusUltra;
+                //float barsMissing = Mathf.FloorToInt((float)missingMeter / StaticValues.barCostCheck);
+
+
+                //float healthCost = 0.1f;
+                //switch (barsMissing)
+                //{
+                    //case 1:
+                        //healthCost = StaticValues.plusUltraHealthCost;
+                        //break;
+                    //case 2:
+                        //healthCost = StaticValues.plusUltraHealthCost2;
+                        //break;
+                    //case 3:
+                        //healthCost = StaticValues.plusUltraHealthCost3;
+                        //break;
+                //}
+
+
+                //if (base.isAuthority)
+                //{
+                    //new SpendHealthNetworkRequest(base.characterBody.masterObjectId, characterBody.healthComponent.fullHealth * healthCost).Send(NetworkDestination.Clients);
+
+                //}
+            //}
         }
         protected virtual void BackwardSuper()
         {
-            if (characterBody.HasBuff(Buffs.fajinStoredBuff))
-            {
-                //free- spend the fajin stack
-                characterBody.ApplyBuff(Buffs.fajinStoredBuff.buffIndex, characterBody.GetBuffCount(Buffs.fajinStoredBuff) - 1);
-            }
-            else if (energySystem.currentPlusUltra > Modules.StaticValues.super2Cost)
-            {
-                energySystem.SpendPlusUltra(Modules.StaticValues.super2Cost);
+            PaySuperCost(2);
 
-            }
-            else
-            {
-                //check how many segments missing
-                float missingMeter = StaticValues.super2Cost - energySystem.currentPlusUltra;
-                float barsMissing = Mathf.FloorToInt((float)missingMeter / StaticValues.barCostCheck);
+            //if (characterBody.HasBuff(Buffs.fajinStoredBuff))
+            //{
+                ////free- spend the fajin stack
+                //characterBody.ApplyBuff(Buffs.fajinStoredBuff.buffIndex, characterBody.GetBuffCount(Buffs.fajinStoredBuff) - 1);
+            //}
+            //else if (energySystem.currentPlusUltra > Modules.StaticValues.super2Cost)
+            //{
+                //energySystem.SpendPlusUltra(Modules.StaticValues.super2Cost);
 
-                //Chat.AddMessage("bars missing = " + barsMissing);
+            //}
+            //else
+            //{
+                ////check how many segments missing
+                //float missingMeter = StaticValues.super2Cost - energySystem.currentPlusUltra;
+                //float barsMissing = Mathf.FloorToInt((float)missingMeter / StaticValues.barCostCheck);
 
-                float healthCost = 0.1f;
-                switch (barsMissing)
-                {
-                    case 1:
-                        healthCost = StaticValues.plusUltraHealthCost;
-                        energySystem.SpendPlusUltra(Modules.StaticValues.super1Cost);
-                        break;
-                    case 2:
-                        healthCost = StaticValues.plusUltraHealthCost2;
-                        break;
-                    case 3:
-                        healthCost = StaticValues.plusUltraHealthCost3;
-                        break;
-                }
+                ////Chat.AddMessage("bars missing = " + barsMissing);
+
+                //float healthCost = 0.1f;
+                //switch (barsMissing)
+                //{
+                    //case 1:
+                        //healthCost = StaticValues.plusUltraHealthCost;
+                        //energySystem.SpendPlusUltra(Modules.StaticValues.super1Cost);
+                        //break;
+                    //case 2:
+                        //healthCost = StaticValues.plusUltraHealthCost2;
+                        //break;
+                    //case 3:
+                        //healthCost = StaticValues.plusUltraHealthCost3;
+                        //break;
+                //}
 
 
-                if (base.isAuthority)
-                {
-                    new SpendHealthNetworkRequest(base.characterBody.masterObjectId, characterBody.healthComponent.fullHealth * healthCost).Send(NetworkDestination.Clients);
+                //if (base.isAuthority)
+                //{
+                    //new SpendHealthNetworkRequest(base.characterBody.masterObjectId, characterBody.healthComponent.fullHealth * healthCost).Send(NetworkDestination.Clients);
 
-                }
-            }
+                //}
+            //}
         }
 
         protected virtual void ForwardSuper()
         {
-            if (characterBody.HasBuff(Buffs.fajinStoredBuff))
-            {
-                //free- spend the fajin stack
-                characterBody.ApplyBuff(Buffs.fajinStoredBuff.buffIndex, characterBody.GetBuffCount(Buffs.fajinStoredBuff) - 1);
-            }
-            else if (energySystem.currentPlusUltra >= Modules.StaticValues.super3Cost)
-            {
-                energySystem.SpendPlusUltra(Modules.StaticValues.super3Cost);
+            PaySuperCost(3);
 
-            }
-            else
-            {
-                //check how many segments missing
-                float missingMeter = StaticValues.super3Cost - energySystem.currentPlusUltra;
-                float barsMissing = Mathf.FloorToInt((float)missingMeter / StaticValues.barCostCheck);
+            //if (characterBody.HasBuff(Buffs.fajinStoredBuff))
+            //{
+                ////free- spend the fajin stack
+                //characterBody.ApplyBuff(Buffs.fajinStoredBuff.buffIndex, characterBody.GetBuffCount(Buffs.fajinStoredBuff) - 1);
+            //}
+            //else if (energySystem.currentPlusUltra >= Modules.StaticValues.super3Cost)
+            //{
+                //energySystem.SpendPlusUltra(Modules.StaticValues.super3Cost);
 
-                //Chat.AddMessage("bars missing = " + barsMissing);
+            //}
+            //else
+            //{
+                ////check how many segments missing
+                //float missingMeter = StaticValues.super3Cost - energySystem.currentPlusUltra;
+                //float barsMissing = Mathf.FloorToInt((float)missingMeter / StaticValues.barCostCheck);
 
-                float healthCost = 0.1f;
-                switch (barsMissing)
-                {
-                    case 1:
-                        healthCost = StaticValues.plusUltraHealthCost;
-                        energySystem.SpendPlusUltra(Modules.StaticValues.super2Cost);
-                        break;
-                    case 2:
-                        healthCost = StaticValues.plusUltraHealthCost2;
-                        energySystem.SpendPlusUltra(Modules.StaticValues.super1Cost);
-                        break;
-                    case 3:
-                        healthCost = StaticValues.plusUltraHealthCost3;
-                        break;
-                }
+                ////Chat.AddMessage("bars missing = " + barsMissing);
+
+                //float healthCost = 0.1f;
+                //switch (barsMissing)
+                //{
+                    //case 1:
+                        //healthCost = StaticValues.plusUltraHealthCost;
+                        //energySystem.SpendPlusUltra(Modules.StaticValues.super2Cost);
+                        //break;
+                    //case 2:
+                        //healthCost = StaticValues.plusUltraHealthCost2;
+                        //energySystem.SpendPlusUltra(Modules.StaticValues.super1Cost);
+                        //break;
+                    //case 3:
+                        //healthCost = StaticValues.plusUltraHealthCost3;
+                        //break;
+                //}
 
 
-                if (base.isAuthority)
-                {
-                    new SpendHealthNetworkRequest(base.characterBody.masterObjectId, characterBody.healthComponent.fullHealth * healthCost).Send(NetworkDestination.Clients);
+                //if (base.isAuthority)
+                //{
+                    //new SpendHealthNetworkRequest(base.characterBody.masterObjectId, characterBody.healthComponent.fullHealth * healthCost).Send(NetworkDestination.Clients);
 
-                }
-            }
+                //}
+            //}
         }
         public override void OnExit()
         {

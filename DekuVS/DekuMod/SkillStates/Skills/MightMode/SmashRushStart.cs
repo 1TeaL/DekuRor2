@@ -14,15 +14,20 @@ namespace DekuMod.SkillStates.Might
 
         public override void OnEnter()
         {
+            //moved up from the end, so level is known here
+            base.OnEnter();
+
             dekucon = base.GetComponent<DekuController>();
             if (dekucon && base.isAuthority)
             {
-                Target = dekucon.GetTrackingTarget();
+                //Target = dekucon.GetTrackingTarget();
+                Target = dekucon.GetSmashRushTarget(level);
             }
 
             if (Target)
             {
-                float distance = Vector3.Distance(base.transform.position, Target.transform.position);
+                //float distance = Vector3.Distance(base.transform.position, Target.transform.position);
+                float distance = dekucon.GetSmashRushDistance(Target, level);
                 if (distance >= StaticValues.smashRushDistance)
                 {
                     this.outer.SetNextState(new SmashDash
@@ -47,7 +52,7 @@ namespace DekuMod.SkillStates.Might
                 });
             }
 
-            base.OnEnter();
+            //base.OnEnter();
         }
 
         public override void OnExit()

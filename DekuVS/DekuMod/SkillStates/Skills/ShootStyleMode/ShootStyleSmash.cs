@@ -117,17 +117,20 @@ namespace DekuMod.SkillStates.ShootStyle
             //EffectManager.SimpleMuzzleFlash(ShootStyleKick.muzzleEffectPrefab, base.gameObject, "LFoot", false);
             EffectManager.SimpleMuzzleFlash(EvisDash.blinkPrefab, gameObject, "RFoot", false);
 
+            float damageCoefficient = StaticValues.shootstyleDamageCoefficient;
             switch (level)
             {
                 case 0:
 
                     break;
                 case 1:
+                    damageCoefficient = StaticValues.shootstyle2DamageCoefficient;
                     SpeedCoefficient *= StaticValues.shootstyle2Multiplier;
                     hitboxName = "ShootStyleHitboxBig";
                     hitboxName2 = "ShootStyleHitboxBig";
                     break;
                 case 2:
+                    damageCoefficient = StaticValues.shootstyle3DamageCoefficient;
                     SpeedCoefficient *= StaticValues.shootstyle3Multiplier;
                     hitboxName = "ShootStyleHitboxBig";
                     hitboxName2 = "ShootStyleHitboxBig";
@@ -146,10 +149,16 @@ namespace DekuMod.SkillStates.ShootStyle
             Util.PlaySound(chargeSonicBoom.sound, gameObject);
             attack = new OverlapAttack();
             attack.damageType = damageType;
+            if (level == 2)
+            {
+                //mastered: killing with the kick resets cooldowns
+                attack.damageType = new DamageTypeCombo(DamageType.ResetCooldownsOnKill, DamageTypeExtended.Generic, DamageSource.Secondary);
+            }
             attack.attacker = gameObject;
             attack.inflictor = gameObject;
             attack.teamIndex = GetTeam();
-            attack.damage = characterBody.damage * Modules.StaticValues.shootstyleDamageCoefficient * num3;
+            //attack.damage = characterBody.damage * Modules.StaticValues.shootstyleDamageCoefficient * num3;
+            attack.damage = characterBody.damage * damageCoefficient * num3;
             attack.procCoefficient = procCoefficient;
             attack.hitEffectPrefab = EntityStates.Commando.CommandoWeapon.FireBarrage.hitEffectPrefab;
             attack.forceVector = bonusForce;

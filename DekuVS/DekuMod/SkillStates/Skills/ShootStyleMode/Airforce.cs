@@ -68,8 +68,9 @@ namespace DekuMod.SkillStates.ShootStyle
                 case 2:
                     bulletCount = 1;
 
-                    //if stand still go into machine gun mode
-                    if(base.inputBank.moveVector == Vector3.zero)
+                    //if stand still on the ground go into machine gun mode
+                    //if(base.inputBank.moveVector == Vector3.zero)
+                    if(base.inputBank.moveVector == Vector3.zero && base.characterMotor.isGrounded)
                     {
                         hasMoved = false;
                         //if (shotsFired > 20)
@@ -99,6 +100,7 @@ namespace DekuMod.SkillStates.ShootStyle
                     else
                     {
                         hasMoved = true;
+                        bulletCount = 2;
                         PlayAnimation("RightArm, Override", "Airforce", "Attack.playbackRate", duration);
                     }
 
@@ -175,6 +177,7 @@ namespace DekuMod.SkillStates.ShootStyle
                         rotation = Quaternion.LookRotation(aimRay.direction)
 
                     }, true);
+                    bulletAttack.damage = Modules.StaticValues.airforce3BulletDamageCoefficient * damageStat;
                     bulletAttack.hitCallback = ApplyBlastAttackOnHit;
                     bulletAttack.Fire();
                 }
@@ -193,9 +196,13 @@ namespace DekuMod.SkillStates.ShootStyle
                         bulletAttack.hitCallback = delegate (BulletAttack bulletAttackRef, ref BulletHit hitInfo)
                         {
                             var result = defaultHitCallback(bulletAttackRef, ref hitInfo);
-                            if (hitInfo.hitHurtBox && (hitInfo.hitHurtBox.healthComponent.body.HasBuff(Buffs.comboDebuff) | bulletAttack.isCrit))
+                            //level 20 always ricochets the full amount off enemies
+                            bool alwaysRicochet = level == 2 && hitInfo.hitHurtBox && FriendlyFireManager.ShouldDirectHitProceed(hitInfo.hitHurtBox.healthComponent, GetTeam());
+                            //if (hitInfo.hitHurtBox && (hitInfo.hitHurtBox.healthComponent.body.HasBuff(Buffs.comboDebuff) | bulletAttack.isCrit))
+                            if (hitInfo.hitHurtBox && (alwaysRicochet || hitInfo.hitHurtBox.healthComponent.body.HasBuff(Buffs.comboDebuff) || bulletAttack.isCrit))
                             {
-                                if (!bulletAttack.isCrit)
+                                //if (!bulletAttack.isCrit)
+                                if (!bulletAttack.isCrit && !alwaysRicochet)
                                 {
                                     if (hitInfo.hitHurtBox.healthComponent.body.HasBuff(Buffs.comboDebuff))
                                     {
@@ -258,6 +265,8 @@ namespace DekuMod.SkillStates.ShootStyle
 
         private bool ApplyBlastAttackOnHit(BulletAttack bulletAttackRef, ref BulletAttack.BulletHit hitInfo)
         {
+            //the bullet's own damage, the blast below is added on top
+            defaultHitCallback(bulletAttackRef, ref hitInfo);
 
             var hurtbox = hitInfo.hitHurtBox;
             if (hurtbox)
